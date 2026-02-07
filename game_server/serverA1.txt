@@ -1,0 +1,24 @@
+const express= require("express");
+const app=express();
+
+//根路径：在浏览器输入http://localhost:3000/ 会走这里
+app.get("/",(req,res)=>{
+ res.send("Server is running!");
+});
+
+//新增：ping测试接口
+//在浏览器输入http://localhost:3000/ping 会走这里
+app.get("/ping",(req,res)=>{
+ res.send("pong");
+});
+//新增：一个带参数的接口
+//1.路由2.重启.3.参数 三个东西在以后做登录，排行榜的时候都会用到
+app.get("/hello",(req,res)=>{
+ const name=req.query.name ||"Player";
+ res.send(`Hello,${name}!`);
+});
+
+
+app.listen(3000,()=>{
+ console.log("Server started on http://localhost:3000");
+});
