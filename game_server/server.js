@@ -1,3 +1,4 @@
+console.log("SERVER VERSION:porfile-only leaderboard"); 
 const express = require("express");
 const jwt=require("jsonwebtoken");
 const app = express();
@@ -12,8 +13,9 @@ app.use(express.json());
 // 我们约定：提交分数时带 playerName
 // 后面接 Google 登录时，这里会换成 googleSub / token
 
-// 用内存存分数：key=playerName, value=bestScore
-const scores = new Map();
+//用内存存储玩家档案key=userId
+//value={userId,name,stage,power}
+const players=new Map();
 
 // ====== 2) 健康检查 ======
 app.get("/", (req, res) => {
@@ -25,30 +27,44 @@ app.get("/ping", (req, res) => {
 });
 
 // ====== 3) 提交分数 ======
-// Body JSON: { "playerName": "Huche", "score": 12345 }
-app.post("/score/submit", requireAuth,(req, res) => {
-const userId=req.user.userId;
 
- const {  score } = req.body;
+app.post("/score/submit", requireAuth,(req, res) => {
+console.log("BODY:", req.body);
+console.log("typeof name:",typeof req.body.name);
+
+const userId=req.user.userId;
+console.log("DEBUG body:", req.body);
+console.log("DEBUG typeof name:", typeof req.body.name, req.body.name);
+console.log("DEBUG typeof stage:", typeof req.body.stage, req.body.stage);
+console.log("DEBUG typeof power:", typeof req.body.power, req.body.power);
+
+ const {  name,stage,power } = req.body;
 //后面用userID 来存分数
 
 
   // 简单校验
-  //if (!userId|| typeof playerName !== "string") {
-    //return res.status(400).json({ error: "playerName must be a string" });
-  //}
-  if (typeof score !== "number" || !Number.isFinite(score)) {
-    return res.status(400).json({ error: "score must be a number" });
+  if (!userId|| typeof name !== "string") {
+    return res.status(400).json({ ok:false,error: "Name must be a string" });
   }
+  if (typeof stage !== "string") {
+    return res.status(400).json({ok:false, error: "stage must like 2-6" });
+  }
+if(typeof power!="number"||!Number.isFinite(power)){
+   return res.status(400).json({ok:false,error:"power must be a number"});
+}
 
-  // 只保留最高分（防止把高分覆盖成低分）
-  const prev = scores.get(userId);
-  const best = prev ? Math.max(prev, score) : score;
-  scores.set(userId, best);
+const updated={
+userId,
+name,
+stage,
+power,
+};
 
-  return res.json({
+players.set(userId,updated);
+
+    return res.json({
     ok: true,
-    message:`Player ${userId} best score is ${best}`,  
+    userId, 
   });
 });
 
@@ -59,11 +75,14 @@ app.get("/leaderboard/top", (req, res) => {
   if (!Number.isFinite(limit)) limit = 10;
   limit = Math.max(1, Math.min(100, Math.floor(limit)));
 
-  const top = [...scores.entries()]
-    .map(([userId,score]) => ({ userId, score }))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit);
-
+  const top = [...players.values()]
+    .sort((a,b)=>b.power-a.power)
+.slice(0,limit)
+.map(p=>({
+name:p.name,
+stage:p.stage,
+power:p.power,
+}));
   return res.json({ top, count: top.length });
 });
 //开发用“假登录”
