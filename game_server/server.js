@@ -26,19 +26,14 @@ app.get("/ping", (req, res) => {
   res.send("pong");
 });
 
-// ====== 3) 提交分数 ======
+// ====== 3) 玩家档案更新（名字/关卡/战力） ======
 
-app.post("/score/submit", requireAuth,(req, res) => {
+app.post("/profile/update", requireAuth,(req, res) => {
 console.log("BODY:", req.body);
 console.log("typeof name:",typeof req.body.name);
 
 const userId=req.user.userId;
-console.log("DEBUG body:", req.body);
-console.log("DEBUG typeof name:", typeof req.body.name, req.body.name);
-console.log("DEBUG typeof stage:", typeof req.body.stage, req.body.stage);
-console.log("DEBUG typeof power:", typeof req.body.power, req.body.power);
-
- const {  name,stage,power } = req.body;
+const {  name,stage,power } = req.body;
 //后面用userID 来存分数
 
 

@@ -1,0 +1,14 @@
+//先验证，没token不能更新（必定失败）
+curl -X POST http://localhost:3000/score/submit -H "Content-Type: application/json" -d "{\"name\":\"A\",\"stage\":\"2-6\",\"power\":100}"
+//结果：预期： 提示：MIssing token
+
+//登录拿token
+curl -X POST http://localhost:3000/auth/dev-login -H "Content-Type: application/json" -d "{\"playerName\":\"Huche\"}"
+
+//拿到token 之后用token 更新个人档案
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJkZXZfSHVjaGUiLCJpYXQiOjE3NzA2NDE0OTIsImV4cCI6MTc3MTI0NjI5Mn0.LnaETLD-PC61kdP2mbGgt-UXXkhgoJedg7y35VvX6e4
+
+curl -X POST http://localhost:3000/profile/update -H "Authorization: Bearer PAST_TOKEN_HUCHE" -H "Content-Type: application/json" -d "{\"name\":\"Huche\",\"stage\":\"2-6\",\"power\":15300}"
+
+curl -X POST http://localhost:3000/score/submit -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJkZXZfQWxleCIsImlhdCI6MTc3MDY0NTcyOCwiZXhwIjoxNzcxMjUwNTI4fQ.9KZtfbosHka9dDq5GDsip9E007LEECDo4cMYG27MXq4" -H "Content-Type: application/json" -d "{\"name\":\"Alex\",\"stage\":\"1-3\",\"power\":2000}"
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJkZXZfQWxleCIsImlhdCI6MTc3MDY0NTcyOCwiZXhwIjoxNzcxMjUwNTI4fQ.9KZtfbosHka9dDq5GDsip9E007LEECDo4cMYG27MXq4
